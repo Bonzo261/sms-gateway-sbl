@@ -1,9 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SMS Gateway-pictogram in SBL-stijl: sms-wolkje -> route -> oranje vinkje (64-raster, gecentreerd in 108dp) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <group android:scaleX="2.25" android:scaleY="2.25"
-        android:translateX="27" android:translateY="27">
+    <group android:translateX="22" android:translateY="22">
+        <path android:strokeColor="#7FB2FF" android:strokeWidth="5" android:strokeLineCap="round"
+            android:pathData="M19,38C19,28 33,35 33,26S48,30 48,19" />
         <path android:fillColor="#FFFFFF"
-            android:pathData="M20,2H4c-1.1,0 -1.99,0.9 -1.99,2L2,22l4,-4h14c1.1,0 2,-0.9 2,-2V4c0,-1.1 -0.9,-2 -2,-2zM9,11H7V9h2v2zM13,11h-2V9h2v2zM17,11h-2V9h2v2z" />
+            android:pathData="M11,34h16a4,4 0,0 1,4 4v9a4,4 0,0 1,-4 4H17l-6,5v-5a4,4 0,0 1,-4 -4v-9a4,4 0,0 1,4 -4z" />
+        <path android:fillColor="#0B2A5B"
+            android:pathData="M13.5,42.5m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0M19,42.5m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0M24.5,42.5m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
+        <path android:fillColor="#FF7A1A"
+            android:pathData="M48,19m-11,0a11,11 0,1 1,22 0a11,11 0,1 1,-22 0" />
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M42.3,19.3l4.2,4.4 7.4,-8.8" />
     </group>
 </vector>

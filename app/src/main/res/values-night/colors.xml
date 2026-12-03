@@ -1,30 +1,34 @@
 <resources>
-    <color name="primary">#BAC3FF</color>
-    <color name="on_primary">#08218A</color>
-    <color name="primary_container">#293CA0</color>
-    <color name="on_primary_container">#DEE0FF</color>
-    <color name="secondary">#82D5C8</color>
-    <color name="on_secondary">#003731</color>
-    <color name="secondary_container">#005048</color>
-    <color name="on_secondary_container">#9EF2E4</color>
-    <color name="tertiary">#FFAAF0</color>
-    <color name="background">#121318</color>
-    <color name="on_background">#E4E1E9</color>
-    <color name="surface_variant">#45464F</color>
-    <color name="on_surface_variant">#C6C5D0</color>
-    <color name="outline">#90909A</color>
-    <color name="outline_variant">#45464F</color>
+    <!-- SBL-huisstijl (donker): afgeleid van diep marine #071a3b -->
+    <color name="primary">#A9C4FF</color>
+    <color name="on_primary">#071A3B</color>
+    <color name="primary_container">#15397A</color>
+    <color name="on_primary_container">#DBE6F8</color>
+    <color name="secondary">#FF9A4D</color>
+    <color name="on_secondary">#2B1300</color>
+    <color name="secondary_container">#5A2A05</color>
+    <color name="on_secondary_container">#FFE2CC</color>
+    <color name="tertiary">#7FB2FF</color>
+    <color name="background">#071A3B</color>
+    <color name="on_background">#E6ECF5</color>
+    <color name="surface_variant">#22406F</color>
+    <color name="on_surface_variant">#B6C3D9</color>
+    <color name="outline">#7D8BA3</color>
+    <color name="outline_variant">#22406F</color>
     <color name="error">#FFB4AB</color>
-    <color name="sc_lowest">#0D0E13</color>
-    <color name="sc_low">#1B1B21</color>
-    <color name="sc">#1F1F25</color>
-    <color name="sc_high">#292A2F</color>
-    <color name="sc_highest">#34343A</color>
+    <color name="sc_lowest">#05132C</color>
+    <color name="sc_low">#0D2450</color>
+    <color name="sc">#112C5C</color>
+    <color name="sc_high">#173468</color>
+    <color name="sc_highest">#1D3A70</color>
 
-    <color name="ok_container">#0F5223</color>
-    <color name="on_ok_container">#C8F0CF</color>
-    <color name="warn_container">#93000A</color>
+    <color name="ok_container">#0F4A24</color>
+    <color name="on_ok_container">#D3F5DD</color>
+    <color name="warn_container">#7A1212</color>
     <color name="on_warn_container">#FFDAD6</color>
-    <color name="dot_on">#6EDC8C</color>
-    <color name="dot_off">#6E6E78</color>
+    <color name="dot_on">#6FD391</color>
+    <color name="dot_off">#7D8BA3</color>
+
+    <color name="header_bg">#05132C</color>
+    <color name="header_text">#FFFFFF</color>
 </resources>

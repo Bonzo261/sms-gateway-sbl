@@ -1,3 +1,5 @@
+<img src="docs/icon.svg" width="72" alt="">
+
 # SMS Gateway voor SBL Logistiek Portaal (Android)
 
 Deze app is in de eerste plaats gebouwd om goed samen te werken met **SBL Logistiek Portaal**
@@ -113,3 +115,6 @@ Stel de monitor aan de serverkant iets ruimer in dan het interval (bv. interval 
 ## Let op
 - Google Play staat RECEIVE_SMS niet toe voor dit soort apps, dus installeer de APK zelf.
 - https heeft de voorkeur; http werkt ook (handig binnen je eigen netwerk).
+
+## Huisstijl
+De app volgt de huisstijl van SBL StemBureauLogistiek, zie [HUISSTIJL.md](HUISSTIJL.md). Lettertype: Fira Sans ([OFL](OFL-FiraSans.txt)).

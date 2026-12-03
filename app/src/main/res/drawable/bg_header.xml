@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="?attr/colorPrimaryContainer" />
-    <corners android:bottomLeftRadius="32dp" android:bottomRightRadius="32dp" />
-</shape>
+<!-- SBL-kop: marine vlak met een oranje lijn van 4dp aan de onderkant -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="@color/sbl_oranje" /></item>
+    <item android:bottom="4dp"><color android:color="@color/header_bg" /></item>
+</layer-list>

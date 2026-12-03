@@ -1,32 +1,39 @@
 <resources>
-    <color name="primary">#4355B9</color>
+    <!-- SBL-huisstijl (licht): marine #0b2a5b + oranje #ff7a1a. Zie HUISSTIJL.md -->
+    <color name="primary">#0B2A5B</color>
     <color name="on_primary">#FFFFFF</color>
-    <color name="primary_container">#DEE0FF</color>
-    <color name="on_primary_container">#00105C</color>
-    <color name="secondary">#006A60</color>
+    <color name="primary_container">#E3EBF8</color>
+    <color name="on_primary_container">#071A3B</color>
+    <color name="secondary">#B8520A</color>
     <color name="on_secondary">#FFFFFF</color>
-    <color name="secondary_container">#9EF2E4</color>
-    <color name="on_secondary_container">#00201C</color>
-    <color name="tertiary">#8E4585</color>
-    <color name="background">#FAF8FF</color>
-    <color name="on_background">#1B1B21</color>
-    <color name="surface_variant">#E2E1EC</color>
-    <color name="on_surface_variant">#45464F</color>
-    <color name="outline">#767680</color>
-    <color name="outline_variant">#C6C5D0</color>
-    <color name="error">#BA1A1A</color>
-    <color name="sc_lowest">#FFFFFF</color>
-    <color name="sc_low">#F4F2FA</color>
-    <color name="sc">#EFEDF4</color>
-    <color name="sc_high">#E9E7EF</color>
-    <color name="sc_highest">#E3E1E9</color>
+    <color name="secondary_container">#FFE8D6</color>
+    <color name="on_secondary_container">#6B2F00</color>
+    <color name="tertiary">#1B4FB4</color>
+    <color name="background">#F3F6FB</color>
+    <color name="on_background">#0F172A</color>
+    <color name="surface_variant">#E3E9F3</color>
+    <color name="on_surface_variant">#51607A</color>
+    <color name="outline">#8A97AD</color>
+    <color name="outline_variant">#DBE3EF</color>
+    <color name="error">#B91C1C</color>
+    <color name="sc_lowest">#F7F9FD</color>
+    <color name="sc_low">#FFFFFF</color>
+    <color name="sc">#EAF0FA</color>
+    <color name="sc_high">#E3EAF5</color>
+    <color name="sc_highest">#DBE3EF</color>
 
-    <color name="ok_container">#C8F0CF</color>
-    <color name="on_ok_container">#00210A</color>
-    <color name="warn_container">#FFDAD6</color>
-    <color name="on_warn_container">#410002</color>
-    <color name="dot_on">#2E9E4F</color>
-    <color name="dot_off">#9E9EA8</color>
+    <color name="ok_container">#DCF3E3</color>
+    <color name="on_ok_container">#0B3D1C</color>
+    <color name="warn_container">#FDE2E2</color>
+    <color name="on_warn_container">#5C0B0B</color>
+    <color name="dot_on">#15803D</color>
+    <color name="dot_off">#8A97AD</color>
 
-    <color name="ic_bg">#4355B9</color>
+    <!-- Kop zoals in SBL: marine met oranje lijn -->
+    <color name="header_bg">#0B2A5B</color>
+    <color name="header_text">#FFFFFF</color>
+    <color name="sbl_oranje">#FF7A1A</color>
+    <color name="sbl_route">#7FB2FF</color>
+
+    <color name="ic_bg">#0B2A5B</color>
 </resources>

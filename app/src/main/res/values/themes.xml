@@ -23,6 +23,8 @@
         <item name="colorSurfaceContainer">@color/sc</item>
         <item name="colorSurfaceContainerHigh">@color/sc_high</item>
         <item name="colorSurfaceContainerHighest">@color/sc_highest</item>
+        <item name="android:fontFamily">@font/fira_sans</item>
+        <item name="fontFamily">@font/fira_sans</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
