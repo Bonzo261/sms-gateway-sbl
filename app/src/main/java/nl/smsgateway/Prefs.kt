@@ -48,12 +48,21 @@ class Prefs(context: Context) {
         get() = sp.getString("out_last", "") ?: ""
         set(v) = sp.edit().putString("out_last", v).apply()
 
-    /** Laatst verstuurde portaal-id's, zodat een herstart niet tot dubbele sms'jes leidt. */
+    /** Portaal-id's die de laatste 15 minuten zijn verstuurd, zodat een herstart niet tot dubbele sms'jes leidt. */
     val outSeen: Set<Int>
-        get() = (sp.getString("out_seen", "") ?: "").split(",").mapNotNull { it.toIntOrNull() }.toSet()
+        get() {
+            val grens = System.currentTimeMillis() - 15 * 60 * 1000L
+            return (sp.getString("out_seen", "") ?: "").split(",").mapNotNull {
+                val p = it.split(":")
+                if (p.size == 2 && (p[1].toLongOrNull() ?: 0L) > grens) p[0].toIntOrNull() else null
+            }.toSet()
+        }
 
     fun addOutSeen(id: Int) {
-        val list = (sp.getString("out_seen", "") ?: "").split(",").filter { it.isNotBlank() } + id.toString()
+        val grens = System.currentTimeMillis() - 15 * 60 * 1000L
+        val list = (sp.getString("out_seen", "") ?: "").split(",").filter {
+            val p = it.split(":"); p.size == 2 && (p[1].toLongOrNull() ?: 0L) > grens
+        } + "$id:${System.currentTimeMillis()}"
         sp.edit().putString("out_seen", list.takeLast(100).joinToString(",")).apply()
     }
 
