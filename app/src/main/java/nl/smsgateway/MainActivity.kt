@@ -49,6 +49,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var etHbHValue: EditText
     private lateinit var tvHbStatus: TextView
 
+    private lateinit var swOut: MaterialSwitch
+    private lateinit var etOutUrl: EditText
+    private lateinit var etOutKey: EditText
+    private lateinit var tvOutStatus: TextView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Witte statusbalk-iconen op de marine SBL-kop, ook in de lichte modus
@@ -68,6 +73,10 @@ class MainActivity : AppCompatActivity() {
         etHbHName = findViewById(R.id.etHbHeaderName)
         etHbHValue = findViewById(R.id.etHbHeaderValue)
         tvHbStatus = findViewById(R.id.tvHbStatus)
+        swOut = findViewById(R.id.swOut)
+        etOutUrl = findViewById(R.id.etOutUrl)
+        etOutKey = findViewById(R.id.etOutKey)
+        tvOutStatus = findViewById(R.id.tvOutStatus)
 
         applyInsets()
 
@@ -130,7 +139,30 @@ class MainActivity : AppCompatActivity() {
             toast("Ping verstuurd")
         }
 
+        // --- Sms versturen via een portaal (optioneel) ---
+        swOut.isChecked = prefs.outEnabled
+        etOutUrl.setText(prefs.outUrl)
+        etOutKey.setText(prefs.outKey)
+        swOut.setOnCheckedChangeListener { _, checked ->
+            if (checked && !saveOutFields()) {
+                swOut.isChecked = false
+                return@setOnCheckedChangeListener
+            }
+            prefs.outEnabled = checked
+            if (checked) requestOutPermissions()
+            OutboxService.sync(this)
+            refreshStatus()
+        }
+        findViewById<MaterialButton>(R.id.btnOutSave).setOnClickListener {
+            if (saveOutFields()) {
+                toast("Opgeslagen")
+                if (prefs.outEnabled) OutboxService.sync(this)
+                refreshStatus()
+            }
+        }
+
         HeartbeatWorker.ensure(this)
+        if (prefs.outEnabled) OutboxService.sync(this)
         ensureSmsPermission()
     }
 
@@ -180,6 +212,7 @@ class MainActivity : AppCompatActivity() {
         }
         tvStatus.text = prefs.lastStatus
         tvHbStatus.text = prefs.hbStatus
+        tvOutStatus.text = if (prefs.outEnabled) prefs.outStatus else "Staat uit"
     }
 
     private fun styleChip(chip: Chip, ok: Boolean, text: String) {
@@ -365,6 +398,26 @@ class MainActivity : AppCompatActivity() {
 
     // ---------- Toestemmingen ----------
 
+    private fun saveOutFields(): Boolean {
+        val url = etOutUrl.text.toString().trim()
+        val key = etOutKey.text.toString().trim()
+        if (!Http.isValidUrl(url)) { toast("Vul een geldige http(s) URL in"); return false }
+        if (key.isEmpty()) { toast("Vul de sleutel in"); return false }
+        prefs.outUrl = url
+        prefs.outKey = key
+        return true
+    }
+
+    /** Toestemming om te sms'en en (vanaf Android 13) om de vaste melding te tonen. */
+    private fun requestOutPermissions() {
+        val nodig = mutableListOf<String>()
+        if (checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) nodig += Manifest.permission.SEND_SMS
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) nodig += Manifest.permission.POST_NOTIFICATIONS
+        if (nodig.isNotEmpty()) requestPermissions(nodig.toTypedArray(), 2)
+    }
+
     private var askedBefore = false
 
     private fun ensureSmsPermission() {
@@ -376,6 +429,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, results: IntArray) {
         super.onRequestPermissionsResult(code, perms, results)
+        if (code == 2) {
+            if (checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
+                toast("Zonder toestemming om te sms'en kan de gateway geen sms'jes versturen.")
+            }
+            OutboxService.sync(this)
+            refreshStatus()
+            return
+        }
         if (results.isNotEmpty() && results[0] != PackageManager.PERMISSION_GRANTED) {
             toast("Zonder SMS-toestemming werkt de gateway niet. Tik op de rode chip om het te regelen.")
         }

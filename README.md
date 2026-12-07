@@ -83,6 +83,15 @@ Voorbeeld voor een API die `tekst` verwacht:
 {"tekst": "{{message}}"}
 ```
 
+## Sms versturen via een portaal (optioneel)
+Standaard uit. Zet je dit aan, dan haalt de app elke paar seconden de wachtrij van een portaal op (bijvoorbeeld SBL Logistiek Portaal), verstuurt de sms'jes met de telefoon en meldt het resultaat terug. Zo hoeft het portaal niet naar de telefoon te bellen.
+
+1. Zet in het portaal *Sms versturen* aan (Beheer, Koppelingen); daar staan een URL en een sleutel.
+2. Vul in de app bij de kaart *Sms versturen* die twee gegevens in en zet de schakelaar aan.
+3. Geef de toestemming om te sms'en en (Android 13+) om meldingen te tonen. Er verschijnt een vaste melding zolang de functie aan staat; dat is nodig zodat Android de app niet stopt.
+
+Zet de batterij-optimalisatie voor de app uit (rode chip) voor een betrouwbare werking. Nummers en teksten worden niet in de app bewaard; alleen de laatste verstuurde id's, om dubbele sms'jes na een herstart te voorkomen.
+
 ## Heartbeat
 Stuurt elke *N* minuten een POST naar de heartbeat-URL. Werkt goed met bijvoorbeeld
 Healthchecks.io, Uptime Kuma (push-monitor) of een Home Assistant-webhook.

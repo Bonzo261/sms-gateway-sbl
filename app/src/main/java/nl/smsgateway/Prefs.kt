@@ -26,6 +26,32 @@ class Prefs(context: Context) {
         get() = sp.getString("status", "Nog niets doorgestuurd") ?: ""
         set(v) = sp.edit().putString("status", v).apply()
 
+    // --- Sms versturen via een portaal (optioneel) ---
+    var outEnabled: Boolean
+        get() = sp.getBoolean("out_enabled", false)
+        set(v) = sp.edit().putBoolean("out_enabled", v).apply()
+
+    var outUrl: String
+        get() = sp.getString("out_url", "") ?: ""
+        set(v) = sp.edit().putString("out_url", v.trim()).apply()
+
+    var outKey: String
+        get() = sp.getString("out_key", "") ?: ""
+        set(v) = sp.edit().putString("out_key", v.trim()).apply()
+
+    var outStatus: String
+        get() = sp.getString("out_status", "Nog niet gecontroleerd") ?: ""
+        set(v) = sp.edit().putString("out_status", v).apply()
+
+    /** Laatst verstuurde portaal-id's, zodat een herstart niet tot dubbele sms'jes leidt. */
+    val outSeen: Set<Int>
+        get() = (sp.getString("out_seen", "") ?: "").split(",").mapNotNull { it.toIntOrNull() }.toSet()
+
+    fun addOutSeen(id: Int) {
+        val list = (sp.getString("out_seen", "") ?: "").split(",").filter { it.isNotBlank() } + id.toString()
+        sp.edit().putString("out_seen", list.takeLast(100).joinToString(",")).apply()
+    }
+
     // --- Heartbeat ---
     var hbEnabled: Boolean
         get() = sp.getBoolean("hb_enabled", false)
