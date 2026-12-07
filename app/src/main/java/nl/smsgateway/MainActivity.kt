@@ -212,7 +212,9 @@ class MainActivity : AppCompatActivity() {
         }
         tvStatus.text = prefs.lastStatus
         tvHbStatus.text = prefs.hbStatus
-        tvOutStatus.text = if (prefs.outEnabled) prefs.outStatus else "Staat uit"
+        tvOutStatus.text = if (prefs.outEnabled) {
+            prefs.outStatus + if (prefs.outLast.isNotBlank()) "\n" + prefs.outLast else ""
+        } else "Staat uit"
     }
 
     private fun styleChip(chip: Chip, ok: Boolean, text: String) {

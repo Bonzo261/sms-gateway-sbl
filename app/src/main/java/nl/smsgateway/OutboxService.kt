@@ -15,6 +15,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.telephony.SmsManager
+import android.telephony.SubscriptionManager
 import androidx.core.content.ContextCompat
 import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
@@ -27,10 +28,11 @@ import java.util.concurrent.ConcurrentLinkedQueue
  */
 class OutboxService : Service() {
 
-    private class Sent(var left: Int, var failed: Boolean = false)
+    private class Sent(val to: String, var left: Int, var error: String? = null)
 
     private val inflight = ConcurrentHashMap<Int, Sent>()
-    private val done = ConcurrentLinkedQueue<Pair<Int, Boolean>>()
+    /** Afgeronde sms: id + foutmelding (null = gelukt) */
+    private val done = ConcurrentLinkedQueue<Pair<Int, String?>>()
     @Volatile private var running = false
     private var worker: Thread? = null
 
@@ -39,9 +41,11 @@ class OutboxService : Service() {
             val id = i.getIntExtra("id", -1)
             val s = inflight[id] ?: return
             synchronized(s) {
-                if (resultCode != Activity.RESULT_OK) s.failed = true
+                if (resultCode != Activity.RESULT_OK && s.error == null) {
+                    s.error = sendError(resultCode, i.getIntExtra("errorCode", -1))
+                }
                 s.left--
-                if (s.left <= 0 && inflight.remove(id) != null) done.add(id to !s.failed)
+                if (s.left <= 0 && inflight.remove(id) != null) finish(id, s.to, s.error)
             }
         }
     }
@@ -109,13 +113,13 @@ class OutboxService : Service() {
                 val base = prefs.outUrl.trim().trimEnd('/')
                 // 1. afgeronde sms'jes terugmelden
                 while (true) {
-                    val (id, ok) = done.peek() ?: break
-                    val code = Http.postAuth("$base/$id", prefs.outKey, status(ok))
-                    if (code in 200..299) done.poll() else throw RuntimeException("HTTP $code")
+                    val (id, error) = done.peek() ?: break
+                    val code = Http.postAuth("$base/$id", prefs.outKey, status(error))
+                    if (code in 200..299) done.poll() else throw HttpError(code, "terugmelden")
                 }
                 // 2. nieuwe opdrachten ophalen
                 val (code, body) = Http.getAuth(base, prefs.outKey)
-                if (code !in 200..299) throw RuntimeException("HTTP $code")
+                if (code !in 200..299) throw HttpError(code, "wachtrij ophalen")
                 val arr = JSONObject(body).optJSONArray("berichten")
                 if (arr != null) for (i in 0 until arr.length()) {
                     val o = arr.getJSONObject(i)
@@ -125,49 +129,110 @@ class OutboxService : Service() {
                 wait = 8_000L
             } catch (e: InterruptedException) {
                 return
+            } catch (e: HttpError) {
+                prefs.outStatus = "❌ ${Http.now()} – ${e.what}: ${httpReason(e.code)}"
+                wait = 30_000L
+            } catch (e: java.net.UnknownHostException) {
+                prefs.outStatus = "❌ ${Http.now()} – server niet gevonden (klopt de URL? is er internet?)"
+                wait = 30_000L
+            } catch (e: java.net.SocketTimeoutException) {
+                prefs.outStatus = "❌ ${Http.now()} – server reageert niet (time-out)"
+                wait = 30_000L
+            } catch (e: javax.net.ssl.SSLException) {
+                prefs.outStatus = "❌ ${Http.now()} – beveiligde verbinding mislukt (certificaat?)"
+                wait = 30_000L
+            } catch (e: org.json.JSONException) {
+                prefs.outStatus = "❌ ${Http.now()} – onverwacht antwoord van portaal (klopt de URL?)"
+                wait = 30_000L
             } catch (e: Exception) {
-                prefs.outStatus = "❌ ${Http.now()} – portaal niet bereikbaar (${e.javaClass.simpleName})"
+                prefs.outStatus = "❌ ${Http.now()} – portaal niet bereikbaar (${e.javaClass.simpleName}: ${e.message ?: ""})"
                 wait = 30_000L
             }
             try { Thread.sleep(wait) } catch (e: InterruptedException) { return }
         }
     }
 
-    private fun status(ok: Boolean) =
-        JSONObject().put("status", if (ok) "verstuurd" else "mislukt").toString()
+    private fun status(error: String?): String {
+        val o = JSONObject().put("status", if (error == null) "verstuurd" else "mislukt")
+        if (error != null) o.put("fout", error)
+        return o.toString()
+    }
+
+    /** Legt het resultaat vast: voor de terugmelding én voor het scherm. */
+    private fun finish(id: Int, to: String, error: String?) {
+        done.add(id to error)
+        Prefs(this).outLast = if (error == null) "✅ ${Http.now()} – sms #$id naar $to verstuurd"
+        else "❌ ${Http.now()} – sms #$id naar $to mislukt: $error"
+    }
 
     private fun handle(prefs: Prefs, base: String, id: Int, to: String, text: String) {
         if (inflight.containsKey(id)) return
         // Al eerder verstuurd (bijv. vóór een herstart van de app): niet nog eens versturen, alleen terugmelden.
         if (prefs.outSeen.contains(id)) {
-            done.add(id to true); return
+            done.add(id to null); return
         }
         val number = to.replace(Regex("[\\s\\-().]"), "")
-        if (!Regex("\\+?\\d{6,15}").matches(number) || text.isBlank() ||
-            checkSelfPermission(android.Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            done.add(id to false); return
+        val problem = when {
+            checkSelfPermission(android.Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED ->
+                "geen toestemming om sms te versturen (App-info → Toestemmingen → Sms)"
+            text.isBlank() -> "lege tekst"
+            !Regex("\\+?\\d{6,15}").matches(number) -> "ongeldig telefoonnummer ‘$to’"
+            else -> null
+        }
+        if (problem != null) {
+            finish(id, to, problem); return
         }
         try {
             val sm = if (Build.VERSION.SDK_INT >= 31) getSystemService(SmsManager::class.java)
             else @Suppress("DEPRECATION") SmsManager.getDefault()
             val parts = sm.divideMessage(text)
-            inflight[id] = Sent(parts.size)
+            inflight[id] = Sent(number, parts.size)
             prefs.addOutSeen(id)
             val intents = ArrayList<PendingIntent>()
             for (p in 0 until parts.size) {
                 val i = Intent(ACTION_SENT).setPackage(packageName).putExtra("id", id)
+                // MUTABLE zodat Android de foutcode ("errorCode") kan meegeven
+                val flags = if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
                 intents.add(
-                    PendingIntent.getBroadcast(
-                        this, id * 100 + p, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-                    )
+                    PendingIntent.getBroadcast(this, id * 100 + p, i, flags or PendingIntent.FLAG_UPDATE_CURRENT)
                 )
             }
             sm.sendMultipartTextMessage(number, null, parts, intents, null)
+        } catch (e: SecurityException) {
+            inflight.remove(id)
+            finish(id, number, "geen toestemming om sms te versturen")
         } catch (e: Exception) {
             inflight.remove(id)
-            done.add(id to false)
+            finish(id, number, "versturen niet gestart: ${e.javaClass.simpleName} ${e.message ?: ""}".trim())
         }
+    }
+
+    private class HttpError(val code: Int, val what: String) : Exception("HTTP $code")
+
+    private fun httpReason(code: Int) = when (code) {
+        401, 403 -> "sleutel geweigerd (HTTP $code) – klopt de sleutel en staat ‘Sms versturen’ aan in het portaal?"
+        404 -> "adres niet gevonden (HTTP 404) – klopt de URL?"
+        405 -> "methode niet toegestaan (HTTP 405) – klopt de URL?"
+        in 500..599 -> "fout op de server (HTTP $code)"
+        else -> "HTTP $code"
+    }
+
+    private fun sendError(result: Int, errorCode: Int): String {
+        val base = when (result) {
+            SmsManager.RESULT_ERROR_GENERIC_FAILURE -> "geweigerd door telefoon of provider (controleer SIM, tegoed en sms-dienst)"
+            SmsManager.RESULT_ERROR_RADIO_OFF -> "mobiel netwerk uit (vliegtuigmodus?)"
+            SmsManager.RESULT_ERROR_NULL_PDU -> "bericht kon niet worden opgebouwd"
+            SmsManager.RESULT_ERROR_NO_SERVICE -> "geen bereik / geen netwerk"
+            SmsManager.RESULT_ERROR_LIMIT_EXCEEDED -> "sms-limiet van Android bereikt (te veel sms'jes kort na elkaar)"
+            SmsManager.RESULT_ERROR_SHORT_CODE_NOT_ALLOWED,
+            SmsManager.RESULT_ERROR_SHORT_CODE_NEVER_ALLOWED -> "versturen naar dit (korte) nummer niet toegestaan"
+            else -> "foutcode $result"
+        }
+        val noDefaultSim =
+            SmsManager.getDefaultSmsSubscriptionId() == SubscriptionManager.INVALID_SUBSCRIPTION_ID
+        val hint = if (noDefaultSim) " – let op: geen standaard-SIM voor sms ingesteld " +
+            "(Instellingen → SIM-kaarten → Voorkeurs-SIM voor sms; niet ‘Altijd vragen’)" else ""
+        return (if (errorCode > 0) "$base [code $errorCode]" else base) + hint
     }
 
     companion object {

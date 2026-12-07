@@ -43,6 +43,11 @@ class Prefs(context: Context) {
         get() = sp.getString("out_status", "Nog niet gecontroleerd") ?: ""
         set(v) = sp.edit().putString("out_status", v).apply()
 
+    /** Resultaat van de laatst verstuurde sms (blijft staan tot de volgende). */
+    var outLast: String
+        get() = sp.getString("out_last", "") ?: ""
+        set(v) = sp.edit().putString("out_last", v).apply()
+
     /** Laatst verstuurde portaal-id's, zodat een herstart niet tot dubbele sms'jes leidt. */
     val outSeen: Set<Int>
         get() = (sp.getString("out_seen", "") ?: "").split(",").mapNotNull { it.toIntOrNull() }.toSet()
