@@ -127,3 +127,7 @@ Stel de monitor aan de serverkant iets ruimer in dan het interval (bv. interval 
 
 ## Huisstijl
 De app volgt de huisstijl van SBL StemBureauLogistiek, zie [HUISSTIJL.md](HUISSTIJL.md). Lettertype: Fira Sans ([OFL](OFL-FiraSans.txt)).
+
+## Licentie
+
+GNU Affero General Public License v3.0 of later (AGPL-3.0-or-later), net als het SBL Logistiek Portaal. Je mag de software vrij gebruiken en aanpassen; wie aangepaste versies verspreidt of als dienst aanbiedt, moet de aangepaste broncode ook beschikbaar stellen. De volledige tekst staat in [`LICENSE`](LICENSE). Het lettertype Fira Sans heeft de SIL Open Font License, zie [OFL-FiraSans.txt](OFL-FiraSans.txt).
